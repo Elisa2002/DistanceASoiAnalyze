@@ -68,6 +68,10 @@ anova_just_all %>%
   group_by(condition) %>%
   get_summary_stats(source.errors.to.avatars, type = "mean_sd")
 
+anova_just_all %>%
+  group_by(condition) %>%
+  get_summary_stats(type_expression, type = "mean_sd")
+
 #boxplot for corrected hits to visualize per condition and valence
 hits_bxp <- ggboxplot(
   anova_format_data_all, 
@@ -466,6 +470,17 @@ pwc <- anova_format_data %>%
 
 pwc
 
+#MEANS FOR QUESTIONNAIRES ABOUT AVATARS FOR VISUALS
+means <- anova_format_data %>%
+  group_by(condition) %>%
+  summarise(merged_em_score = mean(merged_em_score),
+            personnage_expressif = mean(personnage_expressif),
+            type_expression = mean(type_expression),
+            proximite_sociale = mean(proximite_sociale),
+            relation_image = mean(relation_image),
+            echelle_sociale = mean(echelle_sociale),
+            .groups = "drop")
+
 #avatar effect on EMBODIMENT - embodiment is not separate per valence
 anova_data_for_em <- anova_format_data %>%
   group_by(participant, condition) %>%
@@ -515,8 +530,10 @@ apa_posthoc(
 my_comparisons <- list(c("me", "friend"), c("me", "other"), c("me", "robot"), c("friend", "other"), c("friend", "robot"), c("other", "robot"))
 avatars <- c("me", "friend", "other", "robot")
 
-ggplot(anova_just_all,  aes(x = factor(condition, avatars), y = relation_image, fill = factor(condition, avatars))) +
-  geom_boxplot(outlier.shape = NA)+
+#lineplot 
+ggplot(means,  aes(x = factor(condition, avatars), y = relation_image, group = 1)) +
+  geom_point()+
+  geom_line()+
   theme_minimal() +
   labs(title="Percieved Closeness to Each Avatar", 
        x="Avatar at Encoding", y = "Proximity to Avatar")+ 
@@ -524,6 +541,145 @@ ggplot(anova_just_all,  aes(x = factor(condition, avatars), y = relation_image, 
   scale_fill_brewer(palette = "Set2")+
   theme(legend.position = "none")
 
+#EXPRESSIF
+res.aov_expr <- anova_test(
+  data = anova_just_all,
+  dv = personnage_expressif,
+  wid = participant,
+  within = condition,
+  effect.size = "pes"
+)
+
+apa_anova(
+  res.aov_expr,
+  "One-Way Repeated-Measures ANOVA: expressiveness of avatar"
+)
+
+apa_posthoc(
+  anova_just_all,
+  personnage_expressif ~ condition,
+  "Pairwise Comparisons for Main Effect of Condition on Avatar Expressiveness"
+)
+
+#PROXIMITE SOCIALE
+res.aov_social <- anova_test(
+  data = anova_just_all,
+  dv = proximite_sociale,
+  wid = participant,
+  within = condition,
+  effect.size = "pes"
+)
+
+apa_anova(
+  res.aov_social,
+  "One-Way Repeated-Measures ANOVA: social proximity per avatar"
+)
+
+apa_posthoc(
+  anova_just_all,
+  proximite_sociale ~ condition,
+  "Pairwise Comparisons for Main Effect of Condition on Social Proximity to Avatar"
+)
+
+#boxplot
+ggplot(anova_just_all,  aes(x = factor(condition, avatars), y = proximite_sociale, fill = factor(condition, avatars))) +
+  geom_boxplot(outlier.shape = NA)+
+  theme_minimal() +
+  labs(title="Percieved Social Proximity to Avatar", 
+       x="Avatar at Encoding", y = "Social Proximity to Avatar")+ 
+  ylim(0, 7)+
+  scale_fill_brewer(palette = "Set2")+
+  theme(legend.position = "none")
+
+#lineplot 
+ggplot(means,  aes(x = factor(condition, avatars), y = proximite_sociale, group = 1)) +
+  geom_point()+
+  geom_line()+
+  theme_minimal() +
+  labs(title="Percieved Social Proximity to Avatar", 
+       x="Avatar at Encoding", y = "SocialProximity to Avatar")+ 
+  ylim(0, 7)+
+  scale_fill_brewer(palette = "Set2")+
+  theme(legend.position = "none")
+
+# TYPE OF EXPRESSION
+res.aov_typ_exp <- anova_test(
+  data = anova_just_all,
+  dv = type_expression,
+  wid = participant,
+  within = condition,
+  effect.size = "pes"
+)
+
+apa_anova(
+  res.aov_typ_exp,
+  "One-Way Repeated-Measures ANOVA: Avatar Expression Valence"
+)
+
+apa_posthoc(
+  anova_just_all,
+  type_expression ~ condition,
+  "Pairwise Comparisons for Main Effect of Condition on Percieved Expression"
+)
+
+ggplot(anova_just_all,  aes(x = factor(condition, avatars), y = type_expression, fill = factor(condition, avatars))) +
+  geom_point()+
+  theme_minimal() +
+  labs(title="Percieved Avatar Expression", 
+       x="Avatar at Encoding", y = "Percieved Avatar Expression")+ 
+  ylim(0, 7)+
+  scale_fill_brewer(palette = "Set2")+
+  theme(legend.position = "none")
+`
+ggplot(means,  aes(x = factor(condition, avatars), y = type_expression, group = 1)) +
+  geom_point()+
+  geom_line()+
+  theme_minimal() +
+  labs(title="Percieved Avatar Expression", 
+       x="Avatar at Encoding", y = "Percieved Avatar Expression")+ 
+  ylim(0, 7)+
+  scale_fill_brewer(palette = "Set2")+
+  theme(legend.position = "none")
+
+#ECHELLE SOCIALE
+res.aov_relation <- anova_test(
+  data = anova_just_all,
+  dv = echelle_sociale,
+  wid = participant,
+  within = condition,
+  effect.size = "pes"
+)
+
+apa_anova(
+  res.aov_relation,
+  "One-Way Repeated-Measures ANOVA: Avatar Social Ladder"
+)
+
+apa_posthoc(
+  anova_just_all,
+  echelle_sociale ~ condition,
+  "Pairwise Comparisons for Main Effect of Condition on Social Ladder Rating"
+)
+
+ggplot(anova_just_all,  aes(x = factor(condition, avatars), y = echelle_sociale, fill = factor(condition, avatars))) +
+  geom_boxplot(outlier.shape = NA)+
+  theme_minimal() +
+  labs(title="Percieved Social Standing of Avatar", 
+       x="Avatar at Encoding", y = "Percieved Avatar Social Standing")+ 
+  ylim(0, 7)+
+  scale_fill_brewer(palette = "Set2")+
+  theme(legend.position = "none")
+
+
+ggplot(means,  aes(x = factor(condition, avatars), y = echelle_sociale, group = 1)) +
+  geom_point()+
+  geom_line()+
+  theme_minimal() +
+  labs(title="Percieved Social Standing of Avatar", 
+       x="Avatar at Encoding", y = "Percieved Avatar Social Standing")+ 
+  ylim(0, 7)+
+  scale_fill_brewer(palette = "Set2")+
+  theme(legend.position = "none")
 #-----------------------------------------------------------------------
 #PLOTTING
 #Corrected hits 
